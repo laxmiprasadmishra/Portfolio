@@ -1,0 +1,27 @@
+# Ignore node modules and build artifacts
+frontend/node_modules
+node_modules
+frontend/dist
+
+# Ignore python virtual env and database
+backend/.venv
+backend/database
+.venv
+venv
+__pycache__
+*.pyc
+
+# Ignore git
+.git
+.gitignore
+.gcloudignore
+.dockerignore
+
+# Ignore raw images and local build artifact in backend
+backend/almamatters.jpg
+backend/hackathon2.jpg
+backend/self picture.png
+backend/seminar attended.jpg
+backend/social service.jpg
+backend/static
+

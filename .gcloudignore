@@ -1,0 +1,43 @@
+# Ignore Git files
+.git
+.gitignore
+
+# Ignore node_modules (giant npm dependency folder)
+frontend/node_modules
+node_modules
+
+# Ignore python virtual environments and cache
+backend/.venv
+.venv
+venv
+__pycache__
+*.pyc
+backend/__pycache__/
+backend/services/__pycache__/
+backend/models/__pycache__/
+
+# Ignore frontend build outputs that are compiled locally (though they are built in Docker Stage 1, we still build them)
+frontend/dist
+backend/static
+
+# Ignore raw images in backend folder since they are copied to frontend/public
+backend/almamatters.jpg
+backend/hackathon2.jpg
+backend/self picture.png
+backend/seminar attended.jpg
+backend/social service.jpg
+
+# Ignore local temporary/data files
+backend/database
+backend/resume.pdf
+backend/resume_page.html
+backend/inspect_resume.py
+backend/parse_resume.py
+backend/download_resume.py
+backend/resume_text.txt
+
+# Ignore IDE settings and system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

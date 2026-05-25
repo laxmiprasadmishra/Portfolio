@@ -1,0 +1,27 @@
+# Dependency directories
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# Local databases and logs
+backend/database/linkedin.db
+backend/database/messages.json
+backend/database/traffic_logs.json
+
+# Local env files
+.env
+.env.local
+
+# Build output
+backend/static/
+
+# Temporary files and tools
+mingit/
+mingit.zip
+
+# IDE/OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
