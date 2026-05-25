@@ -2,6 +2,15 @@ import { useState } from 'react';
 import { Send, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 
 export default function Contact() {
+  // =========================================================================
+  // LIGHTWEIGHT EMAIL & WEBHOOK NOTIFICATION SETUP
+  // =========================================================================
+  // 1. FORMSPREE: Set this to your Formspree Form ID (e.g. "mjvnygqo") to route submissions directly to your email address.
+  // 2. WEBHOOK: Set this to a Discord/Slack webhook URL to push instant channel alerts when a contact form is submitted.
+  // =========================================================================
+  const FORMSPREE_FORM_ID = ""; // e.g. "xlnpgeay"
+  const WEBHOOK_URL = "";        // e.g. "https://discord.com/api/webhooks/..."
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -47,21 +56,70 @@ export default function Contact() {
     setErrorMessage('');
 
     try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(formData)
-      });
+      // 1. Send locally to FastAPI backend (if running/active)
+      let backendSuccess = false;
+      try {
+        const url = window.location.protocol === 'file:' ? 'http://localhost:8000/api/contact' : '/api/contact';
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(formData)
+        });
+        const data = await response.json();
+        if (response.ok && data.status === 'success') {
+          backendSuccess = true;
+        }
+      } catch (backendErr) {
+        console.warn("FastAPI backend contact logger is offline/unavailable. Falling back to active notifications.", backendErr);
+      }
 
-      const data = await response.json();
-      if (response.ok && data.status === 'success') {
+      // 2. Formspree Notification Routing
+      let formspreeSuccess = false;
+      if (FORMSPREE_FORM_ID) {
+        try {
+          const formspreeResponse = await fetch(`https://formspree.io/f/${FORMSPREE_FORM_ID}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify(formData)
+          });
+          if (formspreeResponse.ok) {
+            formspreeSuccess = true;
+          }
+        } catch (formspreeErr) {
+          console.error("Formspree notification routing failed:", formspreeErr);
+        }
+      }
+
+      // 3. Webhook Channel Notifications
+      if (WEBHOOK_URL) {
+        try {
+          await fetch(WEBHOOK_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              content: `🔔 **New Contact Submission Received!**\n👤 **Name:** ${formData.name}\n✉️ **Email:** ${formData.email}\n📌 **Subject:** ${formData.subject}\n💬 **Message:**\n${formData.message}`
+            })
+          });
+        } catch (webhookErr) {
+          console.error("Webhook channel alerting failed:", webhookErr);
+        }
+      }
+
+      // Deem submission successful if local backend logged it or Formspree succeeded
+      // If neither ran or both failed, return error only if Formspree was configured and failed.
+      if (backendSuccess || formspreeSuccess || (!FORMSPREE_FORM_ID && !WEBHOOK_URL)) {
         setStatus('success');
         setFormData({ name: '', email: '', subject: '', message: '' });
       } else {
         setStatus('error');
-        setErrorMessage(data.detail || 'Failed to submit contact form.');
+        setErrorMessage('Failed to transmit form details to notification endpoint.');
       }
     } catch (err) {
       console.error(err);

@@ -92,6 +92,21 @@ async def save_contact_message(msg: ContactMessage):
         
     return {"status": "success", "message": "Message saved successfully."}
 
+@app.get("/api/contact/logs")
+async def get_contact_messages():
+    """
+    Retrieves all contact messages from the local JSON file.
+    """
+    if os.path.exists(MESSAGES_FILE):
+        try:
+            with open(MESSAGES_FILE, "r", encoding="utf-8") as f:
+                content = f.read().strip()
+                if content:
+                    return json.loads(content)
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Error reading messages: {e}")
+    return []
+
 @app.post("/api/logs")
 async def track_traffic(log: TrafficLog, request: Request):
     """
@@ -121,6 +136,21 @@ async def track_traffic(log: TrafficLog, request: Request):
         print(f"Failed to write traffic logs: {e}")
         
     return {"status": "logged"}
+
+@app.get("/api/logs/view")
+async def get_traffic_logs():
+    """
+    Retrieves all traffic logs from the local JSON file.
+    """
+    if os.path.exists(LOGS_FILE):
+        try:
+            with open(LOGS_FILE, "r", encoding="utf-8") as f:
+                content = f.read().strip()
+                if content:
+                    return json.loads(content)
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"Error reading logs: {e}")
+    return []
 
 @app.post("/api/chat")
 async def chat_bot(chat_req: ChatRequest):

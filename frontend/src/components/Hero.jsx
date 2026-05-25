@@ -17,24 +17,26 @@ const LinkedinIcon = ({ size = 20 }) => (
 );
 
 export default function Hero() {
+  const [emailCopied, setEmailCopied] = useState(false);
   const skills = [
     { category: 'Frontend', list: 'React, TypeScript, Next.js, Tailwind' },
     { category: 'Backend', list: 'FastAPI, Python, Go, Node.js, PostgreSQL' },
     { category: 'DevOps', list: 'Docker, GCP, Kubernetes, CI/CD' }
   ];
 
+  const handleCopyEmail = (e) => {
+    e.preventDefault();
+    navigator.clipboard.writeText("laxmiprasad.gudu@gmail.com");
+    setEmailCopied(true);
+    setTimeout(() => setEmailCopied(false), 2000);
+  };
+
   const [experiences, setExperiences] = useState([
     {
-      role: "Senior Software Engineer",
-      company: "TechInnovate Solutions",
-      period: "2023 - Present",
-      description: "Architected and built backend microservices using FastAPI and Go. Led frontend transition to React, increasing page performance by 40%. Scaled Cloud Run resources dynamically."
-    },
-    {
-      role: "Full-Stack Developer",
-      company: "DevStream Corp",
-      period: "2021 - 2023",
-      description: "Designed RESTful APIs in Django and Node.js. Built interactive React/TS user consoles. Maintained cloud automation infrastructure and deployment pipelines."
+      role: "DevOps Engineer (Internship)",
+      company: "ClinchEdge Workforce Technologies",
+      period: "May 2026 - Present",
+      description: "Streamlining deployment workflows, optimizing CI/CD pipelines, and working with modern cloud infrastructure using Azure DevOps Services. Collaborating on hands-on applications of concepts and technical training program orientation for efficient software delivery."
     }
   ]);
 
@@ -42,7 +44,8 @@ export default function Hero() {
   useEffect(() => {
     const fetchExperiences = async () => {
       try {
-        const response = await fetch('/api/linkedin/profile');
+        const url = window.location.protocol === 'file:' ? 'http://localhost:8000/api/linkedin/profile' : '/api/linkedin/profile';
+        const response = await fetch(url);
         if (response.ok) {
           const data = await response.json();
           if (data.experiences && data.experiences.length > 0) {
@@ -81,11 +84,11 @@ export default function Hero() {
           </div>
           
           <p className="text-xl font-medium text-gray-700 dark:text-gray-300">
-            Full-Stack Software Engineer & Architect
+            Full-Stack Software Engineer & Systems Architect
           </p>
           
-          <p className="text-base text-gray-650 dark:text-gray-400 max-w-2xl leading-relaxed">
-            I build elegant, production-ready applications with high-performance backends and highly responsive frontend designs. Specializing in Python (FastAPI), React, and Cloud infrastructure.
+          <p className="text-base text-gray-655 dark:text-gray-400 max-w-2xl leading-relaxed">
+            I engineer highly scalable, production-grade applications, high-performance backends, and robust cloud architectures. Specializing in React, Python (FastAPI), and distributed infrastructure, I translate complex technical designs into efficient, clean, and reliable systems.
           </p>
 
           {/* Social & Download Actions */}
@@ -99,8 +102,12 @@ export default function Hero() {
             </a>
             <button
               onClick={() => {
-                window.history.pushState({}, '', '/resume');
-                window.dispatchEvent(new Event('popstate'));
+                if (window.location.protocol === 'file:') {
+                  window.location.hash = '#resume';
+                } else {
+                  window.history.pushState({}, '', '/resume');
+                  window.dispatchEvent(new Event('popstate'));
+                }
               }}
               className="inline-flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 font-semibold px-6 py-3 rounded-xl border border-gray-200 dark:border-gray-700 transition-all duration-200 cursor-pointer"
             >
@@ -110,16 +117,27 @@ export default function Hero() {
           </div>
 
           {/* Icon Contacts */}
-          <div className="flex items-center space-x-5 pt-4 text-gray-450 dark:text-gray-400">
+          <div className="flex items-center space-x-5 pt-4 text-gray-455 dark:text-gray-400">
             <a href="https://github.com/laxmiprasadmishra" target="_blank" rel="noreferrer" className="hover:text-primary transition-colors">
               <GithubIcon size={20} />
             </a>
             <a href="https://www.linkedin.com/in/laxmi-prasad-mishra" target="_blank" rel="noreferrer" className="hover:text-primary transition-colors">
               <LinkedinIcon size={20} />
             </a>
-            <a href="mailto:laxmiprasad.gudu@gmail.com" className="hover:text-primary transition-colors">
-              <Mail size={20} />
-            </a>
+            <div className="relative inline-block">
+              <button 
+                onClick={handleCopyEmail}
+                className="hover:text-primary transition-colors cursor-pointer flex items-center justify-center bg-transparent border-none p-0 outline-none"
+                title="Copy Email to Clipboard"
+              >
+                <Mail size={20} />
+              </button>
+              {emailCopied && (
+                <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-gray-900 dark:bg-gray-800 text-white text-xs px-2.5 py-1 rounded shadow-md whitespace-nowrap z-50 transition-all animate-fade-in">
+                  Email copied!
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -139,10 +157,6 @@ export default function Hero() {
                   className="w-full h-full object-cover"
                 />
               </div>
-              <span className="absolute bottom-1 right-1 flex h-3.5 w-3.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-450 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border border-white dark:border-gray-900"></span>
-              </span>
             </div>
             
             <div className="mt-4 space-y-1">

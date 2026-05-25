@@ -1,6 +1,20 @@
-import { Award, BookOpen, Heart, GraduationCap } from 'lucide-react';
+import { useRef } from 'react';
+import { Award, BookOpen, Heart, GraduationCap, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function Activities() {
+  const scrollRef = useRef(null);
+
+  const scroll = (direction) => {
+    const { current } = scrollRef;
+    if (current) {
+      const scrollAmount = 340; // Approx card width + gap
+      current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth'
+      });
+    }
+  };
+
   const activities = [
     {
       id: 1,
@@ -50,16 +64,28 @@ export default function Activities() {
         <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white mb-4">
           Activities & Impact
         </h2>
-        <p className="text-gray-600 dark:text-gray-400">
+        <p className="text-gray-655 dark:text-gray-400">
           A look into my hands-on engagement in collaborative builds, continuous learning, and community volunteering.
         </p>
       </div>
 
-      {/* Horizontal Slider of Activities (matching Projects & Blog layout style) */}
-      <div 
-        className="flex overflow-x-auto gap-6 sm:gap-8 pb-8 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 snap-x snap-mandatory scroll-smooth no-scrollbar"
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-      >
+      {/* Flanked Scroll Slider */}
+      <div className="relative group/carousel">
+        {/* Left Arrow */}
+        <button 
+          onClick={() => scroll('left')}
+          className="absolute -left-6 top-1/2 -translate-y-1/2 z-20 bg-white/90 dark:bg-dark-surface/90 hover:bg-primary hover:text-white dark:hover:bg-primary text-gray-700 dark:text-gray-300 p-3 rounded-full shadow-lg border border-gray-150 dark:border-gray-800 transition-all opacity-0 group-hover/carousel:opacity-100 focus:opacity-100 hidden md:flex items-center justify-center cursor-pointer"
+          aria-label="Scroll left"
+        >
+          <ChevronLeft size={20} />
+        </button>
+
+        {/* Horizontal Slider of Activities (matching Projects & Blog layout style) */}
+        <div 
+          ref={scrollRef}
+          className="flex overflow-x-auto gap-6 sm:gap-8 pb-8 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 snap-x snap-mandatory scroll-smooth no-scrollbar"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
         {activities.map((act) => (
           <div
             key={act.id}
@@ -99,6 +125,16 @@ export default function Activities() {
           </div>
         ))}
       </div>
-    </section>
+
+      {/* Right Arrow */}
+      <button 
+        onClick={() => scroll('right')}
+        className="absolute -right-6 top-1/2 -translate-y-1/2 z-20 bg-white/90 dark:bg-dark-surface/90 hover:bg-primary hover:text-white dark:hover:bg-primary text-gray-700 dark:text-gray-300 p-3 rounded-full shadow-lg border border-gray-150 dark:border-gray-800 transition-all opacity-0 group-hover/carousel:opacity-100 focus:opacity-100 hidden md:flex items-center justify-center cursor-pointer"
+        aria-label="Scroll right"
+      >
+        <ChevronRight size={20} />
+      </button>
+    </div>
+  </section>
   );
 }

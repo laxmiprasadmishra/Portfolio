@@ -7,17 +7,32 @@ import Blog from './components/Blog';
 import Contact from './components/Contact';
 import Chatbot from './components/Chatbot';
 import Resume from './components/Resume';
+import TechnicalRoadmap from './components/TechnicalRoadmap';
 
 function App() {
-  const [currentPath, setCurrentPath] = useState(window.location.pathname);
+  const getRoute = () => {
+    if (window.location.hash === '#resume' || window.location.pathname === '/resume') {
+      return '/resume';
+    }
+    if (window.location.hash === '#technical' || window.location.pathname === '/technical') {
+      return '/technical';
+    }
+    return '/';
+  };
+
+  const [currentPath, setCurrentPath] = useState(getRoute());
 
   // Sync state with popstate event (SPA routing)
   useEffect(() => {
     const handleLocationChange = () => {
-      setCurrentPath(window.location.pathname);
+      setCurrentPath(getRoute());
     };
     window.addEventListener('popstate', handleLocationChange);
-    return () => window.removeEventListener('popstate', handleLocationChange);
+    window.addEventListener('hashchange', handleLocationChange);
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+      window.removeEventListener('hashchange', handleLocationChange);
+    };
   }, []);
 
   // Initialize state based on user system preference or localStorage
@@ -52,7 +67,8 @@ function App() {
   useEffect(() => {
     const sendTrafficLog = async () => {
       try {
-        await fetch('/api/logs', {
+        const url = window.location.protocol === 'file:' ? 'http://localhost:8000/api/logs' : '/api/logs';
+        await fetch(url, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
@@ -74,6 +90,10 @@ function App() {
 
   if (currentPath === '/resume') {
     return <Resume />;
+  }
+
+  if (currentPath === '/technical') {
+    return <TechnicalRoadmap />;
   }
 
   return (

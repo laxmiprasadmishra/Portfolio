@@ -45,7 +45,8 @@ export default function Chatbot() {
     setLoading(true);
 
     try {
-      const response = await fetch('/api/chat', {
+      const url = window.location.protocol === 'file:' ? 'http://localhost:8000/api/chat' : '/api/chat';
+      const response = await fetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

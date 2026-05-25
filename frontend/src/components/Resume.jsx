@@ -20,9 +20,9 @@ const Linkedin = ({ size = 16, className = "" }) => (
   </svg>
 );
 
-
 export default function Resume() {
   const [copied, setCopied] = useState(false);
+  const [emailCopied, setEmailCopied] = useState(false);
 
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -34,18 +34,25 @@ export default function Resume() {
     window.print();
   };
 
+  const handleCopyEmail = (e) => {
+    e.preventDefault();
+    navigator.clipboard.writeText("laxmiprasad.gudu@gmail.com");
+    setEmailCopied(true);
+    setTimeout(() => setEmailCopied(false), 2000);
+  };
+
   const resumeData = {
     name: "Laxmi Prasad Mishra",
     title: "Full-Stack Software Engineer & Architect",
     contact: {
       email: "laxmiprasad.gudu@gmail.com",
       phone: "+91-7064754314",
-      github: "https://github.com/laxmiprasadmishra",
+      github: "https://github.com/laxmiprasadmishra/Portfolio",
       linkedin: "https://www.linkedin.com/in/laxmi-prasad-mishra",
-      githubLabel: "github.com/laxmiprasadmishra",
+      githubLabel: "github.com/laxmiprasadmishra/Portfolio",
       linkedinLabel: "linkedin.com/in/laxmi-prasad-mishra"
     },
-    summary: "Quick learner with strong analytical skills and a solid foundation in programming and problem-solving. B.Tech in Computer Science and Engineering at ITER (SOA), CGPA 8.12; hands-on with web development, API integration, and database management. Built a SQL+Java College DBMS, a React DSA Visualizer, and a React e-commerce app; collaborative and client-focused communicator.",
+    summary: "Detail-oriented Software Engineer with a solid academic foundation in Computer Science and hands-on expertise in full-stack web development, database systems, and cloud infrastructure. Proficient in Java, JavaScript, Python, and SQL, with a proven track record of designing relational DBMS architectures, interactive computational visualization engines, and responsive e-commerce platforms. Recognized for clean code practices, analytical problem-solving, and cross-functional technical collaboration.",
     skills: [
       { category: "Programming", list: ["Java", "JavaScript", "SQL", "React"], icon: <Code className="text-primary" size={18} /> },
       { category: "Database", list: ["SQL Schema Design", "Queries & Joins", "Transactions"], icon: <Database className="text-accent" size={18} /> },
@@ -55,17 +62,17 @@ export default function Resume() {
     projects: [
       {
         title: "College Database Management System",
-        github: "https://github.com/laxmiprasadmishra",
+        github: "https://github.com/laxmiprasadmishra/College_Database_management",
         description: "End-to-end system to manage students, courses, enrollments, faculty, and fees with a Java desktop UI over an SQL backend. Implements role-based authentication, input validation, secure CRUD via JDBC prepared statements, and transaction-safe fee updates with printable receipts. Includes ER design, reporting (capacity, fee status), search/filters, and a modular MVC-style code structure."
       },
       {
         title: "DSA Visualizer",
-        github: "https://github.com/laxmiprasadmishra",
+        github: "https://github.com/laxmiprasadmishra/DtaStructure_Game",
         description: "Interactive React/JavaScript app to visualize sorting (Bubble, Selection, Insertion, Merge, Quick), searching (Linear, Binary), and graph traversals (BFS/DFS). Offers step/pause controls, adjustable speed and input size, and state/code highlighting to reinforce learning. Responsive UI with reusable components and clean separation of logic and rendering."
       },
       {
         title: "E-commerce Platform",
-        github: "https://github.com/laxmiprasadmishra",
+        github: "https://github.com/laxmiprasadmishra/BuyOnline",
         description: "React-based storefront featuring product catalog, search/filter, product details, and a persistent cart with price totals. Implements client-side routing, protected routes (auth-ready), lazy loading, and global state management; integrates with a mock API. Built with responsive design and a modular structure across services, components, and pages."
       }
     ],
@@ -90,16 +97,20 @@ export default function Resume() {
       }
     ],
     certifications: [
-      { title: "Build Real-World AI Apps with Gemini & Imagen", issuer: "Google Cloud", date: "Aug 2025" },
-      { title: "Prompt Design in Vertex AI", issuer: "Google Cloud", date: "Sep 2025" },
-      { title: "Salesforce Agentforce (AgentBlazer Champion eligible)", issuer: "Salesforce", date: "2025" },
-      { title: "SAP Certified Associate: Data Analyst (SAP Analytics Cloud)", issuer: "SAP", date: "" }
+      { title: "Build Real-World AI Apps with Gemini & Imagen", issuer: "Google Cloud", date: "Aug 2025", image: "backend/assets/certificate build real world.png" },
+      { title: "Prompt Design in Vertex AI", issuer: "Google Cloud", date: "Sep 2025", image: "backend/assets/certificate vertex ai.png" },
+      { title: "Salesforce Agentforce (AgentBlazer Champion eligible)", issuer: "Salesforce", date: "2025", image: "backend/assets/certificate sales force.png" },
+      { title: "SAP Certified Associate: Data Analyst (SAP Analytics Cloud)", issuer: "SAP", date: "", image: null }
     ]
   };
 
   const handleBackToPortfolio = () => {
-    window.history.pushState({}, '', '/');
-    window.dispatchEvent(new Event('popstate'));
+    if (window.location.protocol === 'file:') {
+      window.location.hash = '#home';
+    } else {
+      window.history.pushState({}, '', '/');
+      window.dispatchEvent(new Event('popstate'));
+    }
   };
 
   return (
@@ -131,10 +142,10 @@ export default function Resume() {
       <div className="max-w-4xl mx-auto space-y-6">
         
         {/* Navigation & Actions Header */}
-        <div className="flex justify-between items-center no-print bg-white/70 dark:bg-dark-surface/50 backdrop-blur-md px-6 py-4 rounded-2xl border border-gray-200/50 dark:border-gray-800/50 shadow-md">
+        <div className="flex justify-between items-center no-print bg-white/70 dark:bg-dark-surface/50 backdrop-blur-md px-6 py-4 rounded-2xl border border-gray-200/50 dark:border-gray-880/50 shadow-md">
           <button 
             onClick={handleBackToPortfolio}
-            className="flex items-center space-x-2 text-sm font-semibold text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary transition-colors duration-150 cursor-pointer"
+            className="flex items-center space-x-2 text-sm font-semibold text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary transition-colors duration-150 cursor-pointer bg-transparent border-none outline-none"
           >
             <ArrowLeft size={16} />
             <span>Back to Portfolio</span>
@@ -143,27 +154,27 @@ export default function Resume() {
           <div className="flex items-center space-x-3">
             <button 
               onClick={handleShare}
-              className="p-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-750 dark:text-gray-200 transition-colors duration-150 relative cursor-pointer"
+              className="p-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-750 dark:text-gray-200 transition-colors duration-155 relative cursor-pointer border-none outline-none"
               title="Share Resume Link"
             >
               {copied ? <Check size={18} className="text-green-500" /> : <Share2 size={18} />}
               {copied && (
-                <span className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs px-2.5 py-1 rounded shadow-md whitespace-nowrap">
+                <span className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs px-2.5 py-1 rounded shadow-md whitespace-nowrap z-50 animate-fade-in">
                   Link Copied!
                 </span>
               )}
             </button>
             <button 
               onClick={handlePrint}
-              className="p-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-750 dark:text-gray-200 transition-colors duration-150 cursor-pointer"
+              className="p-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-750 dark:text-gray-200 transition-colors duration-155 cursor-pointer border-none outline-none"
               title="Print Resume"
             >
               <Printer size={18} />
             </button>
             <a 
-              href="/resume.pdf"
+              href="resume.pdf"
               download="Laxmi_Prasad_Mishra_Resume.pdf"
-              className="flex items-center space-x-2 bg-primary hover:bg-primary-hover text-white font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-primary/10 hover:shadow-primary/20 transition-all duration-150 text-sm cursor-pointer"
+              className="flex items-center space-x-2 bg-primary hover:bg-primary-hover text-white font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-primary/10 hover:shadow-primary/20 transition-all duration-155 text-sm cursor-pointer"
               title="Download PDF Resume"
             >
               <Download size={16} />
@@ -175,9 +186,6 @@ export default function Resume() {
         {/* Main Resume Sheet */}
         <div className="bg-white dark:bg-dark-surface rounded-3xl border border-gray-150 dark:border-gray-850 shadow-xl overflow-hidden print-card">
           
-          {/* Top colored accent bar */}
-          <div className="h-2.5 bg-gradient-to-r from-primary via-indigo-500 to-accent no-print"></div>
-
           <div className="p-8 sm:p-12 space-y-10">
             {/* Header Block */}
             <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-6 border-b border-gray-100 dark:border-gray-800 pb-8">
@@ -191,11 +199,22 @@ export default function Resume() {
               </div>
 
               {/* Contact Information */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-2.5 text-sm text-gray-650 dark:text-gray-350">
-                <a href={`mailto:${resumeData.contact.email}`} className="flex items-center space-x-2.5 hover:text-primary transition-colors">
-                  <Mail size={16} className="text-gray-400" />
-                  <span>{resumeData.contact.email}</span>
-                </a>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-2.5 text-sm text-gray-655 dark:text-gray-350">
+                <div className="relative">
+                  <button 
+                    onClick={handleCopyEmail}
+                    className="flex items-center space-x-2.5 hover:text-primary transition-colors bg-transparent border-none p-0 outline-none cursor-pointer text-left"
+                    title="Copy Email to Clipboard"
+                  >
+                    <Mail size={16} className="text-gray-400 shrink-0" />
+                    <span className="truncate">{resumeData.contact.email}</span>
+                  </button>
+                  {emailCopied && (
+                    <span className="absolute bottom-full left-0 bg-gray-900 dark:bg-gray-800 text-white text-xs px-2.5 py-1 rounded shadow-md whitespace-nowrap z-50 transition-all animate-fade-in">
+                      Email copied!
+                    </span>
+                  )}
+                </div>
                 <a href={`tel:${resumeData.contact.phone}`} className="flex items-center space-x-2.5 hover:text-primary transition-colors">
                   <Phone size={16} className="text-gray-400" />
                   <span>{resumeData.contact.phone}</span>
@@ -216,7 +235,7 @@ export default function Resume() {
               <h2 className="text-lg font-bold uppercase tracking-wider text-gray-900 dark:text-white border-l-4 border-primary pl-3">
                 Professional Summary
               </h2>
-              <p className="text-gray-650 dark:text-gray-350 text-sm sm:text-base leading-relaxed text-justify">
+              <p className="text-gray-655 dark:text-gray-350 text-sm sm:text-base leading-relaxed text-justify">
                 {resumeData.summary}
               </p>
             </div>
@@ -271,7 +290,7 @@ export default function Resume() {
                         <span>Source Code</span>
                       </a>
                     </div>
-                    <p className="text-gray-650 dark:text-gray-350 text-xs sm:text-sm leading-relaxed text-justify">
+                    <p className="text-gray-655 dark:text-gray-350 text-xs sm:text-sm leading-relaxed text-justify">
                       {project.description}
                     </p>
                   </div>
@@ -321,21 +340,39 @@ export default function Resume() {
               </h2>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {resumeData.certifications.map((cert, idx) => (
-                  <div key={idx} className="flex items-start space-x-3 p-3.5 bg-gray-50/50 dark:bg-dark-bg/25 border border-gray-150/40 dark:border-gray-850/40 rounded-xl">
-                    <div className="p-2 rounded-lg bg-primary/10 text-primary dark:bg-primary/25 dark:text-primary-light shrink-0 mt-0.5">
-                      <Award size={16} />
+                {resumeData.certifications.map((cert, idx) => {
+                  const content = (
+                    <>
+                      <div className="p-2 rounded-lg bg-primary/10 text-primary dark:bg-primary/25 dark:text-primary-light shrink-0 mt-0.5">
+                        <Award size={16} />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-gray-800 dark:text-gray-200 text-xs sm:text-sm group-hover:text-primary transition-colors text-left">
+                          {cert.title}
+                        </h3>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 text-left font-medium">
+                          {cert.issuer} {cert.date ? `• ${cert.date}` : ""}
+                        </p>
+                      </div>
+                    </>
+                  );
+
+                  return cert.image ? (
+                    <a 
+                      key={idx} 
+                      href={cert.image} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="flex items-start space-x-3 p-3.5 bg-gray-50/50 dark:bg-dark-bg/25 border border-gray-150/40 dark:border-gray-850/40 rounded-xl hover:border-primary/50 hover:shadow-md transition-all group cursor-pointer"
+                    >
+                      {content}
+                    </a>
+                  ) : (
+                    <div key={idx} className="flex items-start space-x-3 p-3.5 bg-gray-50/50 dark:bg-dark-bg/25 border border-gray-150/40 dark:border-gray-850/40 rounded-xl">
+                      {content}
                     </div>
-                    <div>
-                      <h3 className="font-bold text-gray-800 dark:text-gray-200 text-xs sm:text-sm">
-                        {cert.title}
-                      </h3>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                        {cert.issuer} {cert.date ? `• ${cert.date}` : ""}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
