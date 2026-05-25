@@ -152,7 +152,7 @@ export default function Hero() {
             <div className="relative w-32 h-32 rounded-full p-1 bg-gradient-to-tr from-primary to-accent shadow-md group-hover:scale-105 transition-all duration-300">
               <div className="w-full h-full rounded-full overflow-hidden border-2 border-white dark:border-gray-950">
                 <img 
-                  src="/self-picture.png" 
+                  src="/self-picture.jpg" 
                   alt="Laxmi Prasad Mishra" 
                   className="w-full h-full object-cover"
                 />
