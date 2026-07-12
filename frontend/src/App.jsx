@@ -63,30 +63,7 @@ function App() {
     return () => window.removeEventListener('toggle-theme', handleToggleTheme);
   }, []);
 
-  // Log visitor traffic logs on initial mount
-  useEffect(() => {
-    const sendTrafficLog = async () => {
-      try {
-        const url = window.location.protocol === 'file:' ? 'http://localhost:8000/api/logs' : '/api/logs';
-        await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            path: window.location.pathname + window.location.hash,
-            referrer: document.referrer || null,
-            user_agent: navigator.userAgent,
-            screen_size: `${window.innerWidth}x${window.innerHeight}`
-          })
-        });
-      } catch (err) {
-        // Silently capture logs logging failures
-        console.warn("Traffic logger is disabled or backend offline:", err);
-      }
-    };
-    sendTrafficLog();
-  }, []);
+// Traffic logging disabled for static site deployment
 
   if (currentPath === '/resume') {
     return <Resume />;

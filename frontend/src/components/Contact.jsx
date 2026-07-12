@@ -56,26 +56,7 @@ export default function Contact() {
     setErrorMessage('');
 
     try {
-      // 1. Send locally to FastAPI backend (if running/active)
-      let backendSuccess = false;
-      try {
-        const url = window.location.protocol === 'file:' ? 'http://localhost:8000/api/contact' : '/api/contact';
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(formData)
-        });
-        const data = await response.json();
-        if (response.ok && data.status === 'success') {
-          backendSuccess = true;
-        }
-      } catch (backendErr) {
-        console.warn("FastAPI backend contact logger is offline/unavailable. Falling back to active notifications.", backendErr);
-      }
-
-      // 2. Formspree Notification Routing
+      // 1. Formspree Notification Routing
       let formspreeSuccess = false;
       if (FORMSPREE_FORM_ID) {
         try {
@@ -95,7 +76,7 @@ export default function Contact() {
         }
       }
 
-      // 3. Webhook Channel Notifications
+      // 2. Webhook Channel Notifications
       if (WEBHOOK_URL) {
         try {
           await fetch(WEBHOOK_URL, {
@@ -112,9 +93,8 @@ export default function Contact() {
         }
       }
 
-      // Deem submission successful if local backend logged it or Formspree succeeded
-      // If neither ran or both failed, return error only if Formspree was configured and failed.
-      if (backendSuccess || formspreeSuccess || (!FORMSPREE_FORM_ID && !WEBHOOK_URL)) {
+      // Deem submission successful if Formspree succeeded, or if no providers are configured (static demo mode)
+      if (formspreeSuccess || (!FORMSPREE_FORM_ID && !WEBHOOK_URL)) {
         setStatus('success');
         setFormData({ name: '', email: '', subject: '', message: '' });
       } else {

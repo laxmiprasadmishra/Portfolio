@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { MessageSquare, X, Send, User, Loader2 } from 'lucide-react';
+import { MessageSquare, X, User, ChevronRight } from 'lucide-react';
 
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
@@ -7,20 +7,11 @@ export default function Chatbot() {
     {
       id: 1,
       sender: 'bot',
-      text: "Hi! I am Laxmi's AI Agent. I can answer questions about his experience and projects, and directly control the website on your behalf! Try asking me to 'switch to dark mode', 'show Go projects', or 'scroll to contact'!"
+      text: "Hi! I am Laxmi's automated assistant. Where would you like to go today?"
     }
   ]);
-  const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef(null);
   const messageIdCounter = useRef(2);
-
-  const suggestions = [
-    "Switch theme to dark mode",
-    "Show Go projects",
-    "Tell me about your experience",
-    "How can I contact you?"
-  ];
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -28,85 +19,57 @@ export default function Chatbot() {
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages, loading]);
+  }, [messages]);
 
-  const handleSend = async (textToSend) => {
-    const msgText = textToSend || input;
-    if (!msgText.trim()) return;
-
-    // Add user message
+  const handleAction = (label, actionType, tag = null) => {
+    // Add user message clicking the button
     const userMsg = {
       id: messageIdCounter.current++,
       sender: 'user',
-      text: msgText
+      text: label
     };
-    setMessages(prev => [...prev, userMsg]);
-    setInput('');
-    setLoading(true);
+    
+    // Add bot response confirming action
+    let botResponse = "Sure thing!";
+    if (actionType === 'toggle_theme') botResponse = "Toggling the theme now!";
+    else if (actionType === 'scroll_to_projects') botResponse = tag ? `Filtering by ${tag} and scrolling to projects!` : "Scrolling to projects!";
+    else if (actionType === 'scroll_to_resume') botResponse = "Navigating to Resume page!";
+    else if (actionType === 'scroll_to_contact') botResponse = "Scrolling to contact form!";
 
-    try {
-      const url = window.location.protocol === 'file:' ? 'http://localhost:8000/api/chat' : '/api/chat';
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ message: msgText })
-      });
+    const botMsg = {
+      id: messageIdCounter.current++,
+      sender: 'bot',
+      text: botResponse
+    };
 
-      if (response.ok) {
-        const data = await response.json();
-        setMessages(prev => [
-          ...prev,
-          {
-            id: messageIdCounter.current++,
-            sender: 'bot',
-            text: data.response
-          }
-        ]);
+    setMessages(prev => [...prev, userMsg, botMsg]);
 
-        // Execute webpage interactions requested by the AI agent
-        if (data.action) {
-          const { type, tag } = data.action;
-          if (type === 'toggle_theme') {
-            window.dispatchEvent(new CustomEvent('toggle-theme'));
-          } else if (type === 'scroll_to_projects') {
-            if (tag) {
-              window.dispatchEvent(new CustomEvent('filter-projects', { detail: { tag } }));
-            }
-            const el = document.getElementById('projects');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          } else if (type === 'scroll_to_activities') {
-            const el = document.getElementById('activities');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          } else if (type === 'scroll_to_blog') {
-            const el = document.getElementById('blog');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          } else if (type === 'scroll_to_contact') {
-            const el = document.getElementById('contact');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          } else if (type === 'scroll_to_home') {
-            const el = document.getElementById('home');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          }
+    // Execute the action
+    setTimeout(() => {
+      if (actionType === 'toggle_theme') {
+        window.dispatchEvent(new CustomEvent('toggle-theme'));
+      } else if (actionType === 'scroll_to_projects') {
+        if (tag) {
+          window.dispatchEvent(new CustomEvent('filter-projects', { detail: { tag } }));
         }
-      } else {
-        throw new Error('API response failed');
+        const el = document.getElementById('projects');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      } else if (actionType === 'scroll_to_resume') {
+        window.location.hash = '#resume';
+      } else if (actionType === 'scroll_to_contact') {
+        const el = document.getElementById('contact');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
       }
-    } catch (err) {
-      console.error(err);
-      setMessages(prev => [
-        ...prev,
-        {
-          id: messageIdCounter.current++,
-          sender: 'bot',
-          text: "Sorry, I had trouble connecting to the server. Please try again or reach out directly via the contact form!"
-        }
-      ]);
-    } finally {
-      setLoading(false);
-    }
+    }, 500);
   };
+
+  const menuOptions = [
+    { label: "View Projects", type: "scroll_to_projects", tag: null },
+    { label: "Show React Projects", type: "scroll_to_projects", tag: "React" },
+    { label: "View Resume", type: "scroll_to_resume", tag: null },
+    { label: "Contact Laxmi", type: "scroll_to_contact", tag: null },
+    { label: "Toggle Theme", type: "toggle_theme", tag: null }
+  ];
 
   return (
     <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
@@ -124,7 +87,7 @@ export default function Chatbot() {
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="glass-panel w-[calc(100vw-2rem)] xs:w-[340px] sm:w-[380px] h-[480px] sm:h-[500px] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-gray-150 dark:border-gray-800 animate-fade-in">
+        <div className="glass-panel w-[calc(100vw-2rem)] xs:w-[340px] sm:w-[380px] h-[480px] sm:h-[500px] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-gray-150 dark:border-gray-800 animate-fade-in bg-white/90 dark:bg-dark-surface/90 backdrop-blur-xl">
           {/* Header */}
           <div className="bg-primary/5 dark:bg-primary/10 px-5 py-4 border-b border-gray-150 dark:border-gray-800 flex justify-between items-center">
             <div className="flex items-center select-none">
@@ -143,7 +106,7 @@ export default function Chatbot() {
               </div>
               <div className="text-left ml-3">
                 <h4 className="text-sm font-bold text-gray-900 dark:text-white leading-tight">Laxmi's Assistant</h4>
-                <span className="text-[9px] text-primary font-bold tracking-wide uppercase">AI Representative</span>
+                <span className="text-[9px] text-primary font-bold tracking-wide uppercase">Static Navigation</span>
               </div>
             </div>
             <button
@@ -183,66 +146,28 @@ export default function Chatbot() {
                 )}
               </div>
             ))}
-            
-            {loading && (
-              <div className="flex justify-start items-center space-x-2">
-                <div className="w-6 h-6 rounded-full overflow-hidden border border-gray-250 dark:border-gray-800 shrink-0 mt-0.5 shadow-sm">
-                  <img 
-                    src="/self-picture.jpg" 
-                    alt="Laxmi's AI" 
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="bg-gray-100 dark:bg-gray-850 text-gray-500 dark:text-gray-450 px-3.5 py-2 rounded-2xl text-sm flex items-center space-x-1.5">
-                  <Loader2 className="animate-spin" size={13} />
-                  <span>Representative is typing...</span>
-                </div>
-              </div>
-            )}
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Quick Suggestions */}
-          {messages.length === 1 && (
-            <div className="px-4 py-2 border-t border-gray-150 dark:border-gray-800/60 bg-gray-50/50 dark:bg-gray-900/10 flex flex-wrap gap-1.5 justify-start">
-              {suggestions.map((s, idx) => (
+          {/* Menu Options Footer */}
+          <div className="p-3 bg-gray-50 dark:bg-gray-900 border-t border-gray-150 dark:border-gray-800">
+            <p className="text-xs text-gray-500 dark:text-gray-450 mb-2 font-medium px-1">Select an option:</p>
+            <div className="flex flex-col gap-1.5 max-h-[140px] overflow-y-auto chat-scrollbar pr-1">
+              {menuOptions.map((opt, idx) => (
                 <button
                   key={idx}
-                  onClick={() => handleSend(s)}
-                  className="text-[10px] text-primary border border-primary/20 dark:border-primary/30 hover:bg-primary/5 bg-transparent font-medium px-2 py-1 rounded-lg transition-colors cursor-pointer"
+                  onClick={() => handleAction(opt.label, opt.type, opt.tag)}
+                  className="flex items-center justify-between text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-850 border border-gray-200 dark:border-gray-800 hover:border-primary/50 dark:hover:border-primary/50 hover:bg-primary/5 dark:hover:bg-primary/10 px-3.5 py-2.5 rounded-xl transition-all cursor-pointer text-left"
                 >
-                  {s}
+                  <span>{opt.label}</span>
+                  <ChevronRight size={16} className="text-gray-400 group-hover:text-primary" />
                 </button>
               ))}
             </div>
-          )}
-
-          {/* Input Footer */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleSend();
-            }}
-            className="p-3 bg-gray-50 dark:bg-gray-900 border-t border-gray-150 dark:border-gray-800 flex items-center space-x-2"
-          >
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask me something about Laxmi..."
-              disabled={loading}
-              className="flex-1 bg-white dark:bg-gray-850 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white px-3.5 py-2 rounded-xl text-sm outline-none focus:border-primary transition-colors disabled:opacity-60"
-            />
-            <button
-              type="submit"
-              disabled={!input.trim() || loading}
-              className="bg-primary hover:bg-primary-hover text-white p-2 rounded-xl shadow-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
-            >
-              <Send size={16} />
-            </button>
-          </form>
+          </div>
         </div>
       )}
     </div>
   );
 }
+
