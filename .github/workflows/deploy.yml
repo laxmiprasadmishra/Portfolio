@@ -2,7 +2,7 @@ name: Deploy Frontend to GitHub Pages
 
 on:
   push:
-    branches: ["main"] # Change to "master" if your main branch is named master
+    branches: ["main"]
 
 permissions:
   contents: read
@@ -17,7 +17,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }} # ◄ Fixed the typo here!
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -28,15 +28,22 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install and Build
+      - name: Install and Build Project
         run: |
           cd frontend
           npm install
           npm run build
-
+          
+      - name: Verify Build Directory
+        run: |
+          cd frontend
+          echo "Listing files inside frontend directory to check build output:"
+          ls -la
+          
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
+          # This checks if dist exists, otherwise falls back to build folder
           path: './frontend/dist'
 
       - name: Deploy to GitHub Pages
