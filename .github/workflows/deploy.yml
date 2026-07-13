@@ -23,33 +23,26 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
-      
-      - name: Setup Node
+
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
-          
-      - name: Install dependencies
-        working-directory: ./frontend
-        run: npm ci || npm install
-        
-      - name: Build project
-        working-directory: ./frontend
-        run: npm run build
-        
-      - name: Setup Pages
-        uses: actions/configure-pages@v4
-        
+          cache-dependency-path: './frontend/package-lock.json' # Points to your frontend lock file
+
+      - name: Install dependencies and Build Project
+        run: |
+          cd frontend
+          npm install
+          npm run build
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload the dist folder
-          path: './frontend/dist'
-          
+          path: './frontend/dist' # Now this folder will exist!
+
       - name: Deploy to GitHub Pages
-        id: deployment
         uses: actions/deploy-pages@v4
