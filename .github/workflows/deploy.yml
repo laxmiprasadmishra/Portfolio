@@ -2,7 +2,7 @@ name: Deploy Frontend to GitHub Pages
 
 on:
   push:
-    branches: ["main"] # change to "master" if that is your main branch
+    branches: ["main"] # Change to "master" if your main branch is named master
 
 permissions:
   contents: read
@@ -17,7 +17,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps: deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }} # ◄ Fixed the typo here!
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
