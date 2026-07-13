@@ -1,7 +1,7 @@
 # **VIVE** — AI-Representative Professional Portfolio
 
 ## Live Demo
-👉 **[Live Portfolio Application](https://vive-qmgs7z2zpa-ew.a.run.app)**
+👉 **[Live Portfolio Application](https://laxmiprasadmishra.github.io/Portfolio/)**
 
 ## Overview
 **VIVE** is a full-stack professional portfolio application built to showcase engineering skills, projects, and experiences dynamically. Unlike traditional portfolios, VIVE features a **fully integrated AI Representative Chatbot** capable of answering questions about the developer's background, filtering projects, toggling styling themes, and programmatically controlling the UI (scrolling to sections, filtering tech tags, etc.).

@@ -17,8 +17,8 @@ export default defineConfig({
       },
     },
   },
-  build: {
-    outDir: '../backend/static',
-    emptyOutDir: true,
+    build: {
+    // outDir: '../backend/static',
+    // emptyOutDir: true,
   },
 })
