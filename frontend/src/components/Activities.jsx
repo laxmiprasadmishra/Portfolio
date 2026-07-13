@@ -53,7 +53,7 @@ function ActivityCard({ act }) {
           {act.images.map((img, idx) => (
             <div key={img} className="shrink-0 w-full h-full snap-center relative overflow-hidden">
               <img
-                src={img}
+                src={`${import.meta.env.BASE_URL}${img.startsWith('/') ? img.slice(1) : img}`}
                 alt={`${act.title} ${idx + 1}`}
                 className={`w-full h-full object-cover ${act.position || 'object-center'} group-hover:scale-105 transition-transform duration-500 ease-out`}
                 loading="lazy"

@@ -94,7 +94,7 @@ export default function Chatbot() {
               <div className="relative w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-primary to-accent shrink-0 shadow-sm">
                 <div className="w-full h-full rounded-full overflow-hidden border border-white dark:border-gray-900 bg-gray-100">
                   <img 
-                    src="/self-picture.jpg" 
+                    src={`${import.meta.env.BASE_URL}self-picture.jpg`}
                     alt="Laxmi Prasad Mishra" 
                     className="w-full h-full object-cover"
                   />
@@ -124,7 +124,7 @@ export default function Chatbot() {
                 {m.sender === 'bot' && (
                   <div className="w-6 h-6 rounded-full overflow-hidden border border-gray-250 dark:border-gray-800 shrink-0 mt-0.5 shadow-sm">
                     <img 
-                      src="/self-picture.jpg" 
+                      src={`${import.meta.env.BASE_URL}self-picture.jpg`}
                       alt="Laxmi's AI" 
                       className="w-full h-full object-cover"
                     />
